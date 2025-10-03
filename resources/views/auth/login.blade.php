@@ -94,7 +94,7 @@
             <div class="col-md py-lg-5 py-sm-0">
                 <form action="{{ route('login') }}" method="post" autocomplete="off">
                     @csrf
-                    @method('post')
+                    @method('POST')
                     <p class="lead fs-4 mb-3 mx-5 text-lg-start text-white fw-bold">Sign in</p>
 
                     @if (session()->has('fail'))

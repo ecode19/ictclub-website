@@ -9,6 +9,7 @@ class Team_member extends Model
 {
     use HasFactory;
     protected $fillable = [
+        'department_id',
         'name',
         'title',
         'professionalism',
@@ -18,4 +19,9 @@ class Team_member extends Model
         'facebook',
         'profile_image',
     ];
+
+    public function division()
+    {
+        return $this->belongsTo(department::class);
+    }
 }

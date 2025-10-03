@@ -1,15 +1,16 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-use App\Rules\ValidRegistrationNumber;
+use App\Models\User;
 use App\Rules\NoCommonPasswords;
 
 use App\Http\Controllers\Controller;
-use App\Providers\RouteServiceProvider;
-use App\Models\User;
-use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
+use App\Rules\ValidRegistrationNumber;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Foundation\Auth\RegistersUsers;
 
 class RegisterController extends Controller
 {
@@ -57,7 +58,7 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'course' => ['required'],
             'category' => ['required'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', new NoCommonPasswords],
+            'password' => ['required','confirmed', Password::min(8)->mixedCase()->numbers()->symbols(), new NoCommonPasswords],
         ], [
             'registration_number.required' => 'registration number field is required',
             'registration_number.unique' => 'Member with this registration number already exist.',

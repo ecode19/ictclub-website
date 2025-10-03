@@ -19,6 +19,9 @@ class RouteServiceProvider extends ServiceProvider
      */
     public const HOME = '/home';
 
+    //redirect to login after E-mail verification
+    public const SUB = '/login';
+
     /**
      * Define your route model bindings, pattern filters, and other route configuration.
      */
