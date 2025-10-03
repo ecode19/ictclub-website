@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Cache\RateLimiting\Limit;
 use RealRashid\SweetAlert\Facades\Alert;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -76,15 +77,16 @@ class AdminController extends Controller
 
         $myApplications = DB::table('applications')
             ->Select(
-                'application.id',
-                'application.applicant_id',
-                'application.poster_id',
-                'application.date_applied',
-                'application.status',
+                'applications.id',
+                'applications.applicant_id',
+                'applications.poster_id',
+                'applications.date_applied',
+                'applications.status',
                 'users.name as applicant_name',
             )
             ->where('poster_id', $authenticatedUser->id)
-            ->leftJoin('users', 'application.applicant_id', '=', 'user.id');
+            ->leftJoin('users', 'applications.applicant_id', '=', 'users.id')
+            ->get();
 
         return view('admin.my_applications', compact('myApplications'));
     }
@@ -112,6 +114,7 @@ class AdminController extends Controller
             'phone' => ['required'],
             'bio' => ['required'],
             'gender' => ['required'],
+            'passsword' => ['required', 'confirmed', 'min:8', 'max:15']
         ]);
 
         $user = new User();
@@ -120,6 +123,7 @@ class AdminController extends Controller
         $user->phone = $request->phone;
         $user->bio = $request->bio;
         $user->gender = $request->gender;
+        $user->password = Hash::make($request->password);
 
         $user->save();
 
