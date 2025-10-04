@@ -1,34 +1,3 @@
-
-print("Simple Python program to check if a person qualifies to vote in National election:")
-print(" ")
-
-# Sample database of voters
-INECDb = [{"name": "erick", "age": 20, "residence": "klm", "voted": True},
-    {"name": "john", "age": 22, "residence": "abc", "voted": False},
-    {"name": "jane", "age": 21, "residence": "xyz", "voted": False}]
-
-# User input
-name = input("Enter your name: ")
-age = int(input("Enter your age: "))  # Convert age to an integer
-residence = input("Place of residence: ")
-
-# Check voting eligibility
-def check_voting_eligibility(age):
-    if age >= 18:
-        if INECDb[0]["voted"] == True:
-            return False
-        return True
-    else:
-        return False
-
-# Check if the user qualifies to vote
-if check_voting_eligibility(age):
-    print(f"{name}, you qualify to vote!")
-else:
-    print(f"{name}, you do not qualify to vote.")
-
-exit()
-
 print("Welcome to the Python Math Computer Program")
 print("____________________")
 print(" ")
