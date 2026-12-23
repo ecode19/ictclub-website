@@ -15,8 +15,8 @@
 
     <script src="{{ asset('jquery/js/jquery-3.5.1.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('jquery/css/dataTables.bootstrap5.min.css') }}">
-    <script src="{{ asset('jquery/js/dataTables.bootstrap5.min.js') }}"></script>
     <script src="{{ asset('jquery/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('jquery/js/dataTables.bootstrap5.min.js') }}"></script>
 
     <link rel="stylesheet" href="{{ asset('/css/aos/dist/aos.css') }}">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css">

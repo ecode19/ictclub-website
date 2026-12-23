@@ -48,6 +48,35 @@
     @endif
     </div>
 
+
+    <script>
+        navigator.serviceWorker.register("worker.js").then(function(registration) {
+            console.log('Service Worker registered with scope:', registration.scope);
+        }).catch(function(error) {
+            console.log('Service Worker registration failed:', error);
+        });
+
+        function requestPermission() {
+            Notification.requestPermission().then((permission) => {
+                if (permission === "granted") {
+                    navigator.serviceWorker.ready.then((sw) => {
+                        sw.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: "BLhpJg9gLK1ibIew88I1VgIdK-JMMFM_yyKLubK-21z3UeGeEFqpZJDcDCwBsb9vRIBoq8UZBiIjzbT3j6sTHN4"
+                        }).then((subscription) => {
+                            fetch('/push/push-subscribe', {
+                                method: "post",
+                                body: JSON.stringify(subscription)
+                            }).then(() => alert('Subscription successful!'));
+                        });
+                    });
+                }
+            });
+        }
+        </script>
+
+        <button class="btn btn-success" onclick="requestPermission()">Enable Notification</button>
+
     {{-- Notifications link --}}
     <script src="{{ route('user') }}"></script>
     {{-- <script src="{{ route('serveWorker') }}"></script> --}}

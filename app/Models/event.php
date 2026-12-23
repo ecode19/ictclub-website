@@ -9,7 +9,7 @@ class event extends Model
 {
     use HasFactory;
 
-    protected $fillable =[
+    protected $fillable = [
         'event_name',
         'event_date',
         'image',

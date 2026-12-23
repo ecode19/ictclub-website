@@ -12,7 +12,6 @@
                 <tr class="fw-bold">
                     <td>S/N</td>
                     <td>Department Name</td>
-                    {{-- <td>Department Description</td> --}}
                     <td>Date Created</td>
                     <td>Admin</td>
                     <td>Action</td>
@@ -27,24 +26,28 @@
                         <tr>
                             <td>{{ $counter++ }}</td>
                             <td class="text-dark">{{ $department->dept_name }}</td>
-                            <td>{{ $department->created_at }}</td>
+                            <td>{{ $department->created_at ?? 'Null' }}</td>
+
                             <td>
                                 @if ($department->admins->isEmpty())
                                     <p class="text-danger">No admin assigned</p>
                                 @else
                                     @foreach ($department->admins as $admin)
-                                        {{ $admin->user->fullname }}@if (!$loop->last), @endif
+                                        {{ $admin->user->fullname }}
                                     @endforeach
                                 @endif
                             </td>
                             <td>
                                 <a href="">
-                                    <button class="btn btn-warning btn-sm mx-2"><i class="fa fa-eye" aria-hidden="true"></i></button>
+                                    <button class="btn btn-warning btn-sm mx-2"><i class="fa fa-eye"
+                                            aria-hidden="true"></i></button>
                                 </a>
-                                <form method="POST" action="{{ route('admin.department.destroy', [$department->id]) }}" enctype="multipart/form-data" class="delete-form d-inline">
+                                <form method="POST" action="{{ route('admin.department.destroy', [$department->id]) }}"
+                                    enctype="multipart/form-data" class="delete-form d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="button" class="btn btn-danger btn-sm delete-button"><i class="fa fa-trash-alt" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-danger btn-sm delete-button"><i
+                                            class="fa fa-trash-alt" aria-hidden="true"></i></button>
                                 </form>
                             </td>
                         </tr>

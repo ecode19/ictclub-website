@@ -23,6 +23,8 @@ use App\Rules\UniqueRegistrationNumber;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Cache\RateLimiting\Limit;
 use RealRashid\SweetAlert\Facades\Alert;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -32,12 +34,15 @@ class AdminController extends Controller
         $users = User::all();
         $departments = department::all();
         $admins = Admin::with('department')->get();
-        return view('admin/assign-admin', compact(
-            'users',
-            'departments',
-            'authenticatedUser',
-            'admins'
-        ));
+        return view(
+            'admin/assign-admin',
+            compact(
+                'users',
+                'departments',
+                'authenticatedUser',
+                'admins'
+            )
+        );
     }
 
     public function assignAdmin(Request $request)
@@ -51,6 +56,7 @@ class AdminController extends Controller
 
         $user = User::find($request->user_id);
         $admin = new admin();
+
         $admin->user_id = $user->id;
         $admin->department_id = $request->department_id;
 
@@ -63,9 +69,97 @@ class AdminController extends Controller
         return redirect()->route('showAssignForm')->with('success', 'Admin assigned successfully!');
     }
 
+    //pratice start
+    public function myApplications()
+    {
+
+        $authenticatedUser = Auth::user();
+
+        $myApplications = DB::table('applications')
+            ->Select(
+                'applications.id',
+                'applications.applicant_id',
+                'applications.poster_id',
+                'applications.date_applied',
+                'applications.status',
+                'users.name as applicant_name',
+            )
+            ->where('poster_id', $authenticatedUser->id)
+            ->leftJoin('users', 'applications.applicant_id', '=', 'users.id')
+            ->get();
+
+        return view('admin.my_applications', compact('myApplications'));
+    }
+
+    public function denyApplication(Application $application)
+    {
+
+        $application->status = 'denied';
+        $application->save();
+        return redirect()->back();
+    }
+
+    public function acceptApplication(Application $application)
+    {
+        $application->status = 'accepted';
+        $application->save();
+        return redirect()->back()->with('success', 'Application accepted successfully');
+    }
+
+    public function createUser(Request $request)
+    {
+
+        $request->validate([
+            'name' => ['required'],
+            'phone' => ['required'],
+            'bio' => ['required'],
+            'gender' => ['required'],
+            'passsword' => ['required', 'confirmed', 'min:8', 'max:15']
+        ]);
+
+        $user = new User();
+
+        $user->name = $request->name;
+        $user->phone = $request->phone;
+        $user->bio = $request->bio;
+        $user->gender = $request->gender;
+        $user->password = Hash::make($request->password);
+
+        $user->save();
+
+        return redirect()->back()->with('success', 'New User has been added successfuly');
+    }
+
+
+    public function updateProfile(Request $request, User $user)
+    {
+
+        $request->validate([
+            'name' => ['required'],
+            'phone' => ['required'],
+            'bio' => ['required'],
+            'gender' => ['required'],
+        ]);
+
+        $user->name = $request->name;
+        $user->phone = $request->phone;
+        $user->bio = $request->bio;
+        $user->gender = $request->gender;
+
+        $user->save();
+
+        return redirect()->back()->with('success', 'Profile Update successfuly');
+    }
+
+    public function deleteUser(User $user)
+    {
+        $user->delete();
+
+        return redirect()->back()->with('success', 'Successfully deleted');
+    }
+    //pratice start
     public function deleteAdmin($id)
     {
-        // Find the admin record using the provided ID
         $admin = admin::findOrFail($id);
         // Find the associated user using the user_id from the admin record
         $user = User::findOrFail($admin->user_id);
@@ -148,16 +242,16 @@ class AdminController extends Controller
     {
 
         $activeMembers = User::where('payment_status', 'active')
-        ->where('usertype', '!=', 'admin')
-        ->get();
+            ->where('usertype', '!=', 'admin')
+            ->get();
         return view('admin.active-members', compact('activeMembers'));
     }
     public function inactiveMemberList()
     {
 
         $inactiveMembers = User::where('payment_status', 'inactive')
-        ->where('usertype', '!=', 'admin')
-        ->get();
+            ->where('usertype', '!=', 'admin')
+            ->get();
         return view('admin.inactive-members', compact('inactiveMembers'));
     }
     //registering registration numbers
@@ -220,9 +314,9 @@ class AdminController extends Controller
     {
 
         $resources = Resource::latest()
-        ->with('user')
-        ->Limit(3)
-        ->get();
+            ->with('user')
+            ->Limit(3)
+            ->get();
         return view('admin/resource_repository', compact('resources'));
     }
 
@@ -564,12 +658,14 @@ class AdminController extends Controller
         Alert::success('Message', 'Successfully Added');
         return redirect()->back();
     }
-    public function editTeamMember($id){
+    public function editTeamMember($id)
+    {
 
         $member = team_member::findOrFail($id);
         return view('admin.edit-team-member', compact('member'));
     }
-    public function updateTeamMember(Request $request, $id){
+    public function updateTeamMember(Request $request, $id)
+    {
 
         $updateTeamMember = team_member::findOrFail($id);
 
@@ -594,14 +690,14 @@ class AdminController extends Controller
             'profile_image.max' => 'Image to upload should not exceed 1MB',
         ]);
 
-        if($request->hasFile('profile_image')){
+        if ($request->hasFile('profile_image')) {
             $profileImage = $request->file('profile_image');
             $profileImageName = time() . '_' . $profileImage->getClientOriginalName();
             $profileImage->move(public_path('images/profilePictures'), $profileImageName);
 
             //checking and deleting the existing profile image
             $existingProfileImage = public_path('images/profilePictures' . DIRECTORY_SEPARATOR . $updateTeamMember->profile_image);
-            if(File::exists($existingProfileImage)){
+            if (File::exists($existingProfileImage)) {
                 File::delete($existingProfileImage);
             }
             $updateTeamMember->profile_image = $profileImageName;

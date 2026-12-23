@@ -3,13 +3,15 @@
 use App\Models\event;
 use App\Models\Team_member;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ApiController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProgrammingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\CyberSecurityController;
 use App\Http\Controllers\GraphicsDesigningController;
-use App\Http\Controllers\ProgrammingController;
-use Illuminate\Support\Facades\Http;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,10 +24,19 @@ use Illuminate\Support\Facades\Http;
 |
 */
 
-Route::get('/', function () {
-    $teamMembers = team_member::all();
-    $news = event::all();
-    return view('index', compact('news', 'teamMembers'));
+//notificatiob routes
+Route::post('/push/push-subscribe', [ApiController::class, 'subscription']);
+Route::post('/notifications/send', [NotificationController::class, 'sendNotification']);
+
+// Route::get('/', function () {
+//     $teamMembers = team_member::all();
+//     $news = event::all();
+//     return view('index', compact('news', 'teamMembers'));
+// });
+
+Route::get('/service-worker', function () {
+
+    return view('serviceWorker');
 });
 
 // //route to access notification folder for admin
@@ -74,9 +85,8 @@ Auth::routes(['verify' => true]);
 
 
 // Auth::routes();
-
+Route::get('/', [App\Http\Controllers\HomeController::class, 'index']);
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::get('/users', [App\Http\Controllers\HomeController::class, 'getAllUsers'])->name('get.AllUsers');
 Route::get('/about', [App\Http\Controllers\HomeController::class, 'about'])->name('about.page');
 Route::get('/contact', [App\Http\Controllers\HomeController::class, 'contact'])->name('contact.page');
 Route::post('/message', [App\Http\Controllers\HomeController::class, 'message'])->name('message');

@@ -6,8 +6,9 @@
         <div class="text-center wrapper align-content-center"
             style="position: relative; background: linear-gradient(to top, #033392, #4a649b); min-height: 100vh;">
             <section>
-                <div class="academis1 text-center" data-aos="fade-right" data-aos-duration="2000">
-                    <div class="academicsText1 justify-items-around align-content-center">
+                <div class="academis1 text-center">
+                    <div
+                        class="academicsText1 justify-items-around align-content-center animate__animated animate__fadeInLeft animate__slower 2s">
                         <h2 class="fst-italic text-white fw-bold display-1">An outstanding tech Club in Tanzania
                             universities. </h2>
                         <p class="fs-5 d-none ">
@@ -17,8 +18,7 @@
                         </p>
 
                         <div class="">
-                            <a href="{{ route('register') }}"><button class="btn btn-warning" data-aos="fade-up"
-                                    data-aos-duration="1000">Join Our Community
+                            <a href="{{ route('register') }}"><button class="btn btn-warning">Join Our Community
                                 </button>
                             </a>
                         </div>
@@ -42,6 +42,8 @@
     {{-- about section --}}
     <section>
         <div class="container">
+            <h1 class="animate__animated animate__bounce animate__infinite 	infinite animate__slower 3s">An animated element
+            </h1>
             <div class="text-dark justify-content-center">
                 <div class="col-12 col-lg-12 text-cener">
                     <h2 class="hover-text d-none  display-4">ABOUT</h2>
@@ -283,8 +285,10 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    <a href="{{ route('register') }}"><button class="btn btn-warning fs-5" data-aos="fade-left"
-                            data-aos-duration="2000">Join Our Community
+                    <a href="{{ route('register') }}"><button
+                            class="btn btn-warning fs-5 animate__animated animate__zoomIn animate__slower
+5s">Join Our
+                            Community
                         </button>
                     </a>
                 </div>
@@ -344,9 +348,10 @@
                                 @if ($member->profile_image)
                                     <div class="team-member-img">
                                         <img src="{{ asset('images/profilePictures/' . $member->profile_image) }}"
-                                            class="shadow-lg mb-4 img-fluid rounded mx-auto" alt="{{ $member->name }}">
+                                            class="shadow-lg mb-4 img-fluid rounded-circle mx-auto"
+                                            alt="{{ $member->name }}">
                                     </div>
-                                    @else
+                                @else
                                     <div class="team-member-img">
                                         <img src="{{ asset('../public/img/logo.png') }}"
                                             class="shadow-lg mb-4 img-fluid rounded mx-auto" alt="{{ $member->name }}">

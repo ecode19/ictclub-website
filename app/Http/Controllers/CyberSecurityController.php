@@ -210,8 +210,8 @@ class CyberSecurityController extends Controller
     public function resources()
     {
         $resources = resource::with('user')
-        ->take('2')
-        ->get();
+            ->take('2')
+            ->get();
         return view('admin.departments.cyber-security.post-resources', compact('resources'));
     }
     //this function retruns the list of all resources under cyber security department
@@ -375,7 +375,7 @@ class CyberSecurityController extends Controller
     {
         $request->validate([
             'registration_number' => ['required']
-        ],[
+        ], [
             'registration_number.required' => 'Please Enter Valid Registration number to start search'
         ]);
         $searchNumber = $request->input('registration_number');

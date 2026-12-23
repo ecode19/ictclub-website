@@ -22,6 +22,7 @@ class UserController extends Controller
     {
         $this->middleware('verified');
     }
+
     public function Dashboard()
     {
         $authenticatedUser = Auth::user();

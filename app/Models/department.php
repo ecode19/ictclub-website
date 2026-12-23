@@ -20,4 +20,14 @@ class department extends Model
     {
         return $this->hasMany(Admin::class);
     }
+    // department team member relation
+    public function teamMembers()
+    {
+        return $this->hasMany(Team_member::class);
+    }
+    // department project relatioship
+    public function projects()
+    {
+        return $this->hasMany(Project::class, 'department_id');
+    }
 }
