@@ -27,9 +27,8 @@
     <link rel="stylesheet" href="{{ asset('fontawesome/css/all.min.css') }}">
     <script src="{{ asset('jquery/js/jquery-3.5.1.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('jquery/css/dataTables.bootstrap5.min.css') }}">
+    <script src="{{ asset('jquery/js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('jquery/js/dataTables.bootstrap5.min.js') }}"></script>
-    <sript src="{{ asset('jquery/js/jquery.dataTables.min.js') }}">
-        </script>
 
         <link rel="stylesheet" href="{{ asset('/css/aos/dist/aos.css') }}">
 
@@ -162,7 +161,6 @@
 
     {{-- js links --}}
     <script src="{{ asset('bootstrap/js/bootstrap.bundle.js') }}"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
     <script src="{{ asset('css/aos/dist/aos.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>

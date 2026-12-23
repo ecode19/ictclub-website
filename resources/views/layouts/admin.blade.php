@@ -274,8 +274,8 @@
     </script>
 
     <script src="{{ asset('jquery/js/jquery-3.5.1.js') }}"></script>
-    <script src="{{ asset('jquery/js/dataTables.bootstrap5.min.js') }}"></script>
     <script src="{{ asset('jquery/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('jquery/js/dataTables.bootstrap5.min.js') }}"></script>
     <script src="{{ asset('bootstrap/js/bootstrap.bundle.js') }}"></script>
 
 
