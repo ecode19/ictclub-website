@@ -18,7 +18,7 @@ use App\Http\Controllers\ApiController;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
-//All members API
-Route::controller(ApiController::class)->group(function () {
-Route::get('club-members', 'clubMembers');
+//All members API (requires a Sanctum token: it returns members' personal details)
+Route::middleware('auth:sanctum')->controller(ApiController::class)->group(function () {
+    Route::get('club-members', 'clubMembers');
 });

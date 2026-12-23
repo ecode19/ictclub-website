@@ -87,7 +87,6 @@ Auth::routes(['verify' => true]);
 // Auth::routes();
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index']);
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::get('/users', [App\Http\Controllers\HomeController::class, 'getAllUsers'])->name('get.AllUsers');
 Route::get('/about', [App\Http\Controllers\HomeController::class, 'about'])->name('about.page');
 Route::get('/contact', [App\Http\Controllers\HomeController::class, 'contact'])->name('contact.page');
 Route::post('/message', [App\Http\Controllers\HomeController::class, 'message'])->name('message');

@@ -218,8 +218,8 @@ class HomeController extends Controller
 
         SEOTools::setCanonical(url()->current());
 
+        $showEventDetails = Event::findOrFail($id); // Fetch the specific event by ID, or show a 404 if it doesn't exist
         $similarEvents = Event::where('id', '!=', $id)->get(); // Fetch other related events, excluding the current one
-        $showEventDetails = Event::find($id); // Fetch the specific event by ID
 
         return view('event-details', compact('showEventDetails', 'similarEvents'));
     }
