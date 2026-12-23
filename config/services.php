@@ -31,4 +31,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Web Push keys. Generate a pair with: npx web-push generate-vapid-keys
+    'vapid' => [
+        'subject' => env('VAPID_SUBJECT', 'mailto:example@yourdomain.org'),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

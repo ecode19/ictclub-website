@@ -23,7 +23,7 @@
                     navigator.serviceWorker.ready.then((sw) => {
                         sw.pushManager.subscribe({
                             userVisibleOnly: true,
-                            applicationServerKey: "BLhpJg9gLK1ibIew88I1VgIdK-JMMFM_yyKLubK-21z3UeGeEFqpZJDcDCwBsb9vRIBoq8UZBiIjzbT3j6sTHN4"
+                            applicationServerKey: "{{ config('services.vapid.public_key') }}"
                         }).then((subscription) => {
                             fetch('/push/push-subscribe', {
                                 method: "post",
@@ -37,10 +37,6 @@
         </script>
 
         <button class="btn btn-success" onclick="requestPermission()">Enable Notification</button>
-    {{-- [
-        "publicKey" => "BLhpJg9gLK1ibIew88I1VgIdK-JMMFM_yyKLubK-21z3UeGeEFqpZJDcDCwBsb9vRIBoq8UZBiIjzbT3j6sTHN4",
-        "privateKey" => "PqfhwZly-Y3zSStPXBbMiw3PXtNXS-Zkb7NeKJ5Ai-o",
-      ] --}}
     {{-- <script>
         navigator.serviceWorker.register("worker.js").then(function(registration) {
             console.log('Service Worker registered with scope:', registration.scope);
@@ -56,7 +52,7 @@
                         //subscribe
                         sw.pusManager.subscribe({
                             userVisibleOnly: true,
-                            applicationServerKey: "BLhpJg9gLK1ibIew88I1VgIdK-JMMFM_yyKLubK-21z3UeGeEFqpZJDcDCwBsb9vRIBoq8UZBiIjzbT3j6sTHN4"
+                            applicationServerKey: "{{ config('services.vapid.public_key') }}"
                         }).then((subscription) => {
                             fetch('/push/push-subscribe', {
                                 method: "post",

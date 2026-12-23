@@ -18,3 +18,20 @@ yarn-error.log
 /.idea
 /.vscode
 /nbproject/private/
+
+# Secrets and environment files: never commit real credentials
+.env.*
+!.env.example
+env.php
+*.pem
+*.key
+*.p12
+
+# Database dumps and backups: keep these outside the project folder
+*.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Dependencies of the Notifications service
+/Notifications/node_modules
