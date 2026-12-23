@@ -15,9 +15,9 @@ class NotificationController extends Controller
         $users = User::whereJsonContains('categories', $category)->get();
         $webPush = new WebPush([
             'VAPID' => [
-                'subject' => 'mailto:example@yourdomain.org',
-                'publicKey' => 'BLhpJg9gLK1ibIew88I1VgIdK-JMMFM_yyKLubK-21z3UeGeEFqpZJDcDCwBsb9vRIBoq8UZBiIjzbT3j6sTHN4',
-                'privateKey' => 'PqfhwZly-Y3zSStPXBbMiw3PXtNXS-Zkb7NeKJ5Ai-o'
+                'subject' => config('services.vapid.subject'),
+                'publicKey' => config('services.vapid.public_key'),
+                'privateKey' => config('services.vapid.private_key')
             ]
         ]);
 

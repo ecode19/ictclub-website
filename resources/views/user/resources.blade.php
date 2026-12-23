@@ -62,7 +62,7 @@
                     navigator.serviceWorker.ready.then((sw) => {
                         sw.pushManager.subscribe({
                             userVisibleOnly: true,
-                            applicationServerKey: "BLhpJg9gLK1ibIew88I1VgIdK-JMMFM_yyKLubK-21z3UeGeEFqpZJDcDCwBsb9vRIBoq8UZBiIjzbT3j6sTHN4"
+                            applicationServerKey: "{{ config('services.vapid.public_key') }}"
                         }).then((subscription) => {
                             fetch('/push/push-subscribe', {
                                 method: "post",
