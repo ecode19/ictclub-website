@@ -1,0 +1,49 @@
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.vscode
+/nbproject/private/
+
+# Secrets and environment files: never commit real credentials
+.env.*
+!.env.example
+env.php
+*.pem
+*.key
+*.p12
+
+# Database dumps and backups: keep these outside the project folder
+*.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Dependencies of the Notifications service
+/Notifications/node_modules
+
+# Hero images uploaded from the admin panel (docs/changes/002-admin-hero-image.md)
+/public/images/site/*
+!/public/images/site/.gitkeep
+
+# Project pictures uploaded from the admin panel (docs/changes/006-admin-projects.md)
+/public/images/projects/*
+!/public/images/projects/.gitkeep
+
+# Department pictures uploaded from the admin panel; the designed defaults are kept in git
+/public/images/departments/*
+!/public/images/departments/defaults/
