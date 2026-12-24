@@ -38,9 +38,10 @@
                                 @endif
                             </td>
                             <td>
-                                <a href="">
-                                    <button class="btn btn-warning btn-sm mx-2"><i class="fa fa-eye"
-                                            aria-hidden="true"></i></button>
+                                {{-- Edit the department's public website page (docs/changes/008-departments-from-database.md) --}}
+                                <a href="{{ route('admin.departments.website.edit', $department) }}"
+                                    class="btn btn-warning btn-sm mx-2" title="Edit website page">
+                                    <i class="fa fa-pencil" aria-hidden="true"></i> Website
                                 </a>
                                 <form method="POST" action="{{ route('admin.department.destroy', [$department->id]) }}"
                                     enctype="multipart/form-data" class="delete-form d-inline">

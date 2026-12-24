@@ -64,11 +64,9 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'admin' => \App\Http\Middleware\AdminMiddleware::class,
-        'user' => \App\Http\Middleware\UserMiddleware::class,
         'payment' => \App\Http\Middleware\PaymentMiddleware::class,
-        'programming' => \App\Http\Middleware\ProgrammingMiddleware::class,
-        'cyber-security' => \App\Http\Middleware\CyberSecurityMiddleware::class,
+        // Roles and permissions for each part of the site (docs/changes/013-roles-and-permissions.md)
+        'club' => \App\Http\Middleware\ClubAccess::class,
 
     ];
 }

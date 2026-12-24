@@ -35,3 +35,15 @@ env.php
 
 # Dependencies of the Notifications service
 /Notifications/node_modules
+
+# Hero images uploaded from the admin panel (docs/changes/002-admin-hero-image.md)
+/public/images/site/*
+!/public/images/site/.gitkeep
+
+# Project pictures uploaded from the admin panel (docs/changes/006-admin-projects.md)
+/public/images/projects/*
+!/public/images/projects/.gitkeep
+
+# Department pictures uploaded from the admin panel; the designed defaults are kept in git
+/public/images/departments/*
+!/public/images/departments/defaults/

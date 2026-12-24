@@ -74,7 +74,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top"
         style="background: linear-gradient(to right, #02102b, #1e57d3);">
         <div class="container">
-            <a href="{{ route('AdminDashboard') }}" class="navbar-brand fw-bolder text-light fs-3">MICs</a>
+            <a href="{{ \App\Support\ReactSite::url('/admin') }}" class="navbar-brand fw-bolder text-light fs-3">MICs</a>
             <ul class="ms-auto text-light list-unstyled">
 
 
@@ -118,14 +118,15 @@
             <div class="dropdown-divider"></div>
             <div class="offcanvas-body text-light">
                 <div class="dropdown">
-                    {{-- <a href="{{ route('member_list') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
+                    {{-- <a href="{{ \App\Support\ReactSite::url('/admin/members') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
                     <button class="w-100 btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
                         <i class="fas fa-user-graduate"></i> Manage Member
                     </button>
                     <ul class="dropdown-menu" style="background-color: lightorange">
                         <li><a class="dropdown-item" href="{{ route('admin.register.member') }}">New Member</a></li>
-                        <li><a class="dropdown-item" href="{{ route('member_list') }}">Member List</a></li>
+                        <li><a class="dropdown-item" href="{{ \App\Support\ReactSite::url('/admin/members') }}">Member List</a></li>
                         <li><a class="dropdown-item" href="{{ route('showAssignForm') }}">Add department admin</a></li>
+                        <li><a class="dropdown-item" href="{{ route('admin.roles.index') }}">Roles</a></li>
                         <li><a class="dropdown-item" href="{{ route('admin.register.number') }}">Verify Number</a></li>
                     </ul>
                 </div>
@@ -172,7 +173,7 @@
 
 
                 <div class="dropdown mt-3">
-                    {{-- <a href="{{ route('member_list') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
+                    {{-- <a href="{{ \App\Support\ReactSite::url('/admin/members') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
                     <button class="w-100 btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
                         <i class="fas fa-folder"></i> Manage site
                     </button>
@@ -191,7 +192,7 @@
                 </a><br>
 
                 <div class="dropdown mt-3">
-                    {{-- <a href="{{ route('member_list') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
+                    {{-- <a href="{{ \App\Support\ReactSite::url('/admin/members') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
                     <button class="w-100 btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
                         <i class="fas fa-folder"></i> Print Documents
                     </button>

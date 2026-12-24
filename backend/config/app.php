@@ -60,6 +60,12 @@ return [
     'asset_url' => env('ASSET_URL'),
 
     /*
+    | The React website (frontend/). When set, /login sends people to the React login page.
+    | Example: http://localhost:3000. Leave empty to keep using the old Blade login page.
+    */
+    'frontend_url' => env('FRONTEND_URL'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

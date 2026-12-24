@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#033392" /><stop offset="1" stop-color="#03153a" />
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="256" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="234" fill="none" stroke="#f8d408" stroke-width="14" />
+  <g transform="translate(256 256) scale(1.5) translate(-104 -120)">
+    <g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff">
+      <!-- cloud -->
+      <path d="M112 140 H42 A28 28 0 0 1 40 84 A36 36 0 0 1 96 58" />
+      <!-- wifi waves inside the cloud -->
+      <path d="M86 132 A12 12 0 0 1 98 120" />
+      <path d="M74 132 A24 24 0 0 1 98 108" />
+      <!-- circuit lines with their end points -->
+      <path d="M112 140 V176" />
+      <circle cx="112" cy="186" r="9" />
+      <path d="M78 140 V162 H58" />
+      <circle cx="48" cy="162" r="9" />
+      <!-- filament -->
+      <path d="M150 140 V126 A6 6 0 0 1 162 126 V140" />
+    </g>
+    <circle cx="98" cy="132" r="6.6000000000000005" fill="#ffffff" />
+    <g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke="#f8d408">
+      <!-- light bulb -->
+      <path d="M144 150 V140 C144 130 126 122 126 98 A30 30 0 1 1 186 98 C186 122 168 130 168 140 V150 Z" />
+      <path d="M146 162 H166" />
+      <path d="M150 174 H162" />
+      <!-- light rays -->
+      <path d="M156 54 V42" />
+      <path d="M186 68 L194 60" />
+      <path d="M126 68 L118 60" />
+    </g></g>
+</svg>

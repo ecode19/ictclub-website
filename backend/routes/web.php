@@ -104,12 +104,30 @@ Route::get('/privacy-policy', [App\Http\Controllers\HomeController::class, 'priv
 Route::get('/licence and use', [App\Http\Controllers\HomeController::class, 'licenceAndUse'])->name('licence and use.page');
 Route::get('/login', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
 
+// Used by the React login and register pages (frontend/src/pages/). See docs/changes/011 and 013
+Route::get('/auth/csrf-token', fn () => ['token' => csrf_token()]);
+Route::post('/auth/login', [App\Http\Controllers\Auth\LoginController::class, 'loginFromReact'])->middleware('throttle:10,1');
+Route::post('/auth/register', [App\Http\Controllers\Auth\RegisterController::class, 'registerFromReact'])->middleware('throttle:10,1');
+// Used by the React admin sidebar (docs/changes/014-react-admin-sidebar.md)
+Route::get('/auth/me', [App\Http\Controllers\Auth\LoginController::class, 'me']);
+Route::post('/auth/logout', [App\Http\Controllers\Auth\LoginController::class, 'logoutFromReact']);
+
+// Data for the React admin pages. Same access as the old admin panel (docs/changes/015-react-admin-dashboard.md)
+Route::prefix('admin-api')->middleware('club:admin')->group(function () {
+    Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index']);
+    // docs/changes/016-react-member-list.md
+    Route::get('/members', [App\Http\Controllers\Admin\MemberController::class, 'index']);
+    Route::delete('/members/{user}', [App\Http\Controllers\Admin\MemberController::class, 'destroy']);
+});
+
 // Defining super Admin Routes
-Route::controller(AdminController::class)->prefix('admin')->middleware('admin')->group(function () {
+// Main admin panel: Super Club Admin. Supervisors and treasurers may view (docs/changes/013-roles-and-permissions.md)
+Route::controller(AdminController::class)->prefix('admin')->middleware('club:admin')->group(function () {
     Route::get('/assign-admin', 'showAssignForm')->name('showAssignForm');
     Route::post('/assign-admin', 'assignAdmin')->name('assignAdmin');
     Route::delete('/delete-admin/{id}', 'deleteAdmin')->name('delete.admin');
-    Route::get('AdminDashboard', 'Dashboard')->name('AdminDashboard');
+    // The admin dashboard is now in React. The old address only sends people there (docs/changes/017)
+    Route::get('AdminDashboard', fn () => redirect(App\Support\ReactSite::url('/admin')))->name('AdminDashboard');
     //registraion number related routes
     Route::get('/registration-numbers', 'registerNumbers')->name('admin.register.number');
     Route::post('/store', 'store')->name('store'); ///storing registration numbers
@@ -133,7 +151,8 @@ Route::controller(AdminController::class)->prefix('admin')->middleware('admin')-
     Route::post('uploadResource', 'uploadResource')->name('admin.upload.resources');
     Route::get('preview/{file}', 'documentPreview')->name('admin.document.preview');
     route::delete('/delete/resource/{id}', 'destroy')->name('resource.destroy');
-    Route::get('member_list', 'memberList')->name('member_list');
+    // The member list is now in React (docs/changes/016 and 017)
+    Route::get('member_list', fn () => redirect(App\Support\ReactSite::url('/admin/members')))->name('member_list');
     Route::get('/active-memmber-list', 'activeMemberList')->name('active.member.list');
     Route::get('/inactive-memmber-list', 'inactiveMemberList')->name('inactive.member.list');
     //super admin department routes
@@ -147,10 +166,6 @@ Route::controller(AdminController::class)->prefix('admin')->middleware('admin')-
     Route::post('newDepartment', 'newDepartment')->name('newDepartment');
     Route::post('newMember', 'newMember')->name('newMember');
     //financial related routes
-    Route::get('/financial-panel', 'financialPanel')->name('admin.financial.panel');
-    Route::post('/new-payment.record', 'addMemberPaymentDetails')->name('add.member.payment.details');
-    Route::get('/payment-info/{id}', 'changePaymentInfoView')->name('update.payment.info');
-    Route::put('update-expiration-date/{id}', 'changePaymentExpirationDate')->name('update.expiration.date');
     //pdfs related routes
     Route::get('/all-members', 'allRegisteredMembersPDF')->name('all.registered.members');
     Route::get('/verified-members', 'verifiedNumbers')->name('verified.numbers');
@@ -162,8 +177,47 @@ Route::controller(AdminController::class)->prefix('admin')->middleware('admin')-
     Route::get('/graphics-members', 'graphicsMembers')->name('club.graphics.members');
 });
 
+// Website settings (homepage hero image). See docs/changes/002-admin-hero-image.md
+// Financial panel: Treasurer and Super Club Admin. Supervisors may view.
+Route::controller(AdminController::class)->prefix('admin')->middleware('club:payments')->group(function () {
+    Route::get('/financial-panel', 'financialPanel')->name('admin.financial.panel');
+    Route::post('/new-payment.record', 'addMemberPaymentDetails')->name('add.member.payment.details');
+    Route::get('/payment-info/{id}', 'changePaymentInfoView')->name('update.payment.info');
+    Route::put('update-expiration-date/{id}', 'changePaymentExpirationDate')->name('update.expiration.date');
+});
+
+Route::controller(App\Http\Controllers\Admin\SiteSettingsController::class)->prefix('admin')->middleware('club:admin')->group(function () {
+    Route::get('/site-settings', 'edit')->name('admin.site.settings');
+    Route::post('/site-settings/hero-image', 'updateHeroImage')->name('admin.site.hero.update');
+    Route::delete('/site-settings/hero-image', 'resetHeroImage')->name('admin.site.hero.reset');
+});
+
+// Projects shown in "Our Projects" on the homepage. See docs/changes/006-admin-projects.md
+// Roles page: Super Club Admin (docs/changes/013-roles-and-permissions.md)
+Route::controller(App\Http\Controllers\Admin\RoleController::class)->prefix('admin/roles')->middleware('club:admin')->group(function () {
+    Route::get('/', 'index')->name('admin.roles.index');
+    Route::put('/{user}', 'update')->name('admin.roles.update');
+});
+
+Route::controller(App\Http\Controllers\Admin\ProjectController::class)->prefix('admin/projects')->middleware('club:admin')->group(function () {
+    Route::get('/', 'index')->name('admin.projects.index');
+    Route::post('/', 'store')->name('admin.projects.store');
+    Route::get('/{project}/edit', 'edit')->name('admin.projects.edit');
+    Route::put('/{project}', 'update')->name('admin.projects.update');
+    Route::patch('/{project}/status', 'toggleStatus')->name('admin.projects.toggle');
+    Route::delete('/{project}', 'destroy')->name('admin.projects.destroy');
+});
+
+// How each department looks on the public website. See docs/changes/008-departments-from-database.md
+Route::controller(App\Http\Controllers\Admin\DepartmentWebsiteController::class)->prefix('admin/departments/{department}/website')->middleware('club:admin')->group(function () {
+    Route::get('/', 'edit')->name('admin.departments.website.edit');
+    Route::put('/', 'update')->name('admin.departments.website.update');
+    Route::delete('/thumbnail', 'resetThumbnail')->name('admin.departments.website.reset');
+});
+
 // Defining programming admin Routes
-Route::controller(ProgrammingController::class)->prefix('admin/departments')->middleware('auth', 'programming')->group(function () {
+// Each department's pages: its Department Admin and the Super Club Admin. Supervisors and treasurers may view.
+Route::controller(ProgrammingController::class)->prefix('admin/departments')->middleware('club:department,programming')->group(function () {
     Route::get('programming/dashboard', 'programmingDepartment')->name('programming.dashboard');
     //programming member
     Route::get('/programming/programming-member', 'register')->name('programming.register.member');
@@ -185,20 +239,18 @@ Route::controller(ProgrammingController::class)->prefix('admin/departments')->mi
     Route::get('/programming/preview/{file}', 'documentPreview')->name('programming.resource.preview');
     Route::get('/programming/update-resource/{id}', 'resourceUpdateView')->name('programming.resource.update.view');
     Route::get('/programming/programming-resources', 'programmingResources')->name('programming.resource.view');
-    route::delete('/delete/resource/{id}', 'destroy')->name('resource.destroy');
     //programming routes related to finance
     route::get('/programming/department-financial-panel', 'programmingFinancial')->name('programming.financial.panel');
     //programming routes related to messages from website users
     Route::get('/programming-messages', 'programmingMessages')->name('programming.messages');
     Route::delete('/programming/message-destroty{id}', 'messageDestroy')->name('programming.message.destroy');
-    Route::get('/name/search', 'searchByRegNumber')->name('names.search');
 
     // Route::get('/name/search', 'searchByRegNumber')->name('names.search');
     // Route::get('/cyber-security/registration-numbers', 'registerNumbers')->middleware('cyber-security')->name('cyber-security.register.number');
 });
 
 //cyber security department routes
-Route::controller(CyberSecurityController::class)->prefix('admin/departments')->middleware('auth', 'cyber-security')->group(function () {
+Route::controller(CyberSecurityController::class)->prefix('admin/departments')->middleware('club:department,cyber security')->group(function () {
     Route::get('/cyber-security/dashboard', 'cyberSecurityDepartment')->name('cyberSecurity.department');
     //cyber security routes related to cyber member
     Route::get('/cyber-security/register-member', 'register')->name('cyber-security.register.member');
@@ -224,15 +276,13 @@ Route::controller(CyberSecurityController::class)->prefix('admin/departments')->
     Route::get('/cyber-security/cyber-resources', 'cyberResources')->name('cyber-security.resource.view');
     //programming routes related to finance
     route::get('/cyber-security/department-financial-panel', 'cyberFinancial')->name('cyber-security.financial.panel');
-    route::delete('/delete/resource/{id}', 'destroy')->name('resource.destroy');
     //cyber security routes related to messages from website users
     Route::get('/cyberSecurity-messages', 'cyberMessages')->name('cyber-security.messages');
     Route::delete('/cyber-security/message-destroty{id}', 'messageDestroy')->name('cyber-security.message.destroy');
-    Route::get('/name/search', 'searchByRegNumber')->name('names.search');
 });
 
 // Defining Graphics and Designing admin Routes
-Route::controller(GraphicsDesigningController::class)->prefix('admin/departments')->middleware('auth')->group(function () {
+Route::controller(GraphicsDesigningController::class)->prefix('admin/departments')->middleware('club:department,graphics designing')->group(function () {
     Route::get('graphics-designing/dashboard', 'graphicsDepartment')->name('graphics.dashboard');
     //Graphics and Designing member routes
     Route::get('/graphics/register-member', 'register')->name('graphics.register.member');
@@ -254,24 +304,30 @@ Route::controller(GraphicsDesigningController::class)->prefix('admin/departments
     Route::get('/graphics/update-resource/{id}', 'resourceUpdateView')->name('graphics.resource.update.view');
     Route::get('/graphics/graphics-resources', 'graphicsResources')->name('graphics.resource.view');
     Route::put('/update-resource/{id}', 'updateResourceInfo')->name('graphics.update.resource');
-    route::delete('/delete/resource/{id}', 'destroy')->name('resource.destroy');
     //Graphics and Designing routes related to finance
     route::get('/department-financial-panel', 'graphicsFinancial')->name('graphics.financial.panel');
     //Graphics and Designing routes related to messages from website users
     Route::get('/graphics-messages', 'graphicsMessages')->name('graphics.messages');
     Route::delete('/graphics/message-destroty{id}', 'messageDestroy')->name('graphics.message.destroy');
-    Route::get('/name/search', 'searchByRegNumber')->name('names.search');
     //document preview
     Route::get('preview/{file}', 'documentPreview')->name('graphics.resource.preview');
 
     // Route::get('/name/search', 'searchByRegNumber')->name('names.search');
     // Route::get('/cyber-security/registration-numbers', 'registerNumbers')->middleware('cyber-security')->name('cyber-security.register.number');
 
-    Route::post('/store', 'store')->name('store'); ///storing registration numbers
 });
 
 // Defining user Routes
-Route::controller(UserController::class)->prefix('user')->middleware(['auth', 'user'])->group(function () {
+// Pages all departments share. They used to be written in all three groups above, and only the last copy
+// (which only checked that someone was logged in) was used. Now: any Department Admin or the Super Club Admin.
+Route::controller(GraphicsDesigningController::class)->prefix('admin/departments')->middleware('club:department,any')->group(function () {
+    Route::delete('/delete/resource/{id}', 'destroy')->name('resource.destroy');
+    Route::get('/name/search', 'searchByRegNumber')->name('names.search');
+    Route::post('/store', 'store')->name('store'); // storing registration numbers
+});
+
+// Member area: Club Members (and the Super Club Admin)
+Route::controller(UserController::class)->prefix('user')->middleware(['auth', 'club:member'])->group(function () {
     Route::get('Dashboard', 'Dashboard')->name('member.dashboard');
     Route::get('announcement', 'announcement')->name('announcement')->middleware('payment');
     Route::get('resources', 'resources')->name('resources.page')->middleware('payment');

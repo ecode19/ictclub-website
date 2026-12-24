@@ -68,7 +68,7 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top" style="background-color:#19c357;">
         <div class="container">
-            <a href="{{ route('AdminDashboard') }}" class="navbar-brand fw-bolder text-light fs-3">MWECAU ICT CLUB
+            <a href="{{ \App\Support\ReactSite::url('/admin') }}" class="navbar-brand fw-bolder text-light fs-3">MWECAU ICT CLUB
                 SYSTEM
                 (MICs)</a>
             <ul class="ms-auto text-light list-unstyled">
@@ -92,13 +92,13 @@
             <div class="dropdown-divider"></div>
             <div class="offcanvas-body text-light">
                 <div class="dropdown">
-                    {{-- <a href="{{ route('member_list') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
+                    {{-- <a href="{{ \App\Support\ReactSite::url('/admin/members') }}"><button class="f btn btn-dark mt-3"> Manage Member</button></a> --}}
                     <button class="f btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
                         <i class="fas fa-user-graduate"></i> Manage Member
                     </button>
                     <ul class="dropdown-menu" style="background-color: lightorange">
                         <li><a class="dropdown-item" href="{{ route('add_Member') }}">New Member</a></li>
-                        <li><a class="dropdown-item" href="{{ route('member_list') }}">Member List</a></li>
+                        <li><a class="dropdown-item" href="{{ \App\Support\ReactSite::url('/admin/members') }}">Member List</a></li>
                         <li><a class="dropdown-item" href=""></a></li>
                     </ul>
                 </div>
@@ -111,6 +111,12 @@
                         Repository</button></a>
                 <a href="{{ route('departments') }}"><button class="f btn btn-dark mt-3"><i class="fas fa-users"></i>
                         Departments</button></a>
+                <a href="{{ route('admin.projects.index') }}"><button class="f btn btn-dark mt-3"><i class="fas fa-diagram-project"></i>
+                        Projects</button></a>
+                <a href="{{ route('admin.site.settings') }}"><button class="f btn btn-dark mt-3"><i class="fas fa-image"></i>
+                        Website Settings</button></a>
+                <a href="{{ route('admin.roles.index') }}"><button class="f btn btn-dark mt-3"><i class="fas fa-user-shield"></i>
+                        Roles</button></a>
                 <a href=""><button class="f btn btn-dark mt-3"><i class="fas fa-paper-plane"></i>
                         Communication</button></a>
                 <a href=""><button class="f btn btn-dark mt-3"><i class="fas fa-dollar"></i> Financial

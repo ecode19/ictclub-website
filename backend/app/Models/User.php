@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 use App\Models\admin;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    // HasRoles: roles and permissions from Spatie (docs/changes/013-roles-and-permissions.md)
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -65,5 +67,46 @@ class User extends Authenticatable implements MustVerifyEmail
     public function resource()
     {
         return $this->hasMany(resource::class);
+    }
+
+    // ----- Roles (docs/changes/013-roles-and-permissions.md) -----
+
+    // Give the user exactly one club role, e.g. $user->giveClubRole('treasurer').
+    // Also keeps the old `usertype` column right, because many pages still use it to tell staff from members.
+    public function giveClubRole(string $role): void
+    {
+        $this->syncRoles([$role]);
+        $this->usertype = $role === 'member' ? 'user' : 'admin';
+        $this->save();
+    }
+
+    // The name of the user's department as an admin (for example 'programming'), or null
+    public function adminDepartmentName(): ?string
+    {
+        return optional(optional($this->admin)->department)->dept_name;
+    }
+
+    // The user's dashboard on the React site (docs/changes/017 and 018-no-links-to-blade.md).
+    // Admin roles: the React admin panel. Department admins and members: /dashboard, which is being rebuilt.
+    // Null means the user has no role, so no dashboard.
+    public function reactDashboardPath(): ?string
+    {
+        if ($this->hasRole('super-admin') || $this->hasRole('supervisor') || $this->hasRole('treasurer')) {
+            return '/admin';
+        }
+
+        if ($this->hasRole('department-admin') || $this->hasRole('member')) {
+            return '/dashboard';
+        }
+
+        return null;
+    }
+
+    // The full address of the user's dashboard, for example http://localhost:3000/admin, or null
+    public function dashboardPath(): ?string
+    {
+        $path = $this->reactDashboardPath();
+
+        return $path ? \App\Support\ReactSite::url($path) : null;
     }
 }

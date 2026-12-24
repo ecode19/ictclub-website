@@ -60,11 +60,13 @@ class AdminController extends Controller
         $admin->user_id = $user->id;
         $admin->department_id = $request->department_id;
 
-        //reset usertype to admin
-        $user->usertype = 'admin';
-        $user->save();
         //saving admins records
         $admin->save();
+
+        // The "root" department makes a Super Club Admin, any other a Department Admin.
+        // giveClubRole() also sets usertype to 'admin' (docs/changes/013-roles-and-permissions.md)
+        $isRoot = department::where('id', $request->department_id)->value('dept_name') === 'root';
+        $user->giveClubRole($isRoot ? 'super-admin' : 'department-admin');
         Alert::success('Message', 'Admin assigned successfully');
         return redirect()->route('showAssignForm')->with('success', 'Admin assigned successfully!');
     }
@@ -163,36 +165,15 @@ class AdminController extends Controller
         $admin = admin::findOrFail($id);
         // Find the associated user using the user_id from the admin record
         $user = User::findOrFail($admin->user_id);
-        // Reset the usertype to 'user'
-        $user->usertype = 'user';
-        $user->save();
         // Delete the admin record
         $admin->delete();
+        // Back to a normal Club Member (this also sets usertype back to 'user')
+        $user->giveClubRole('member');
         Alert::success('Message', 'Admin deleted successfully');
         return redirect()->back();
     }
 
     //Defining Admin Methods
-    public function Dashboard()
-    {
-        $authenticatedAdmin = Auth::user();
-        $adminName = Auth::user()->fullname;
-        $allMembers = User::all()->count(); //fetching total number of members from the database
-        $activeMembers = user::where('payment_status', 'active')->count(); // fetching all active members
-        $inactiveMembers = user::where('payment_status', 'inactive')->count(); //fetching all inactive members
-        $totalDepartments = Department::all()->count();
-        $members = User::where('id', '!=', $authenticatedAdmin->id)->get();
-        return view('admin/AdminDashboard', compact(
-            'adminName',
-            'allMembers',
-            'activeMembers',
-            'inactiveMembers',
-            'members',
-            'totalDepartments',
-            'authenticatedAdmin',
-        ));
-    }
-
     public function post()
     {
 
@@ -226,7 +207,7 @@ class AdminController extends Controller
             'password' => $request->input('password'),
         ]);
 
-        return redirect(route('AdminDashboard'))->with('message', 'Member Successfully Registered');
+        return redirect()->back()->with('message', 'Member Successfully Registered');
     }
     //deleting member
     public function memberDestroy($id)
@@ -432,14 +413,6 @@ class AdminController extends Controller
         return response()->file($filePath);
     }
 
-    public function memberList()
-    {
-
-        $members = User::all();
-
-        return view('admin.member_list', compact('members'));
-    }
-
     public function departments()
     {
         $departments = Department::with('admins.user')->where('dept_name', '!=', 'root')->get();
@@ -497,7 +470,7 @@ class AdminController extends Controller
         $member->update($request->input());
 
         Alert::success('Message', 'Information updated successfully');
-        return redirect()->route('AdminDashboard');
+        return redirect()->back();
     }
 
     public function eventUpload(Request $request)
@@ -505,14 +478,17 @@ class AdminController extends Controller
         $request->validate([
             'event_name' => ['required'],
             'event_date' => ['required'],
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:9048',
+            // 1MB limit keeps pages fast (docs/changes/010-smaller-event-pictures.md)
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:1024',
             'event_description' => ['required'],
+        ], [
+            'image.max' => 'The image should not be bigger than 1MB. Smaller pictures make the website faster.',
         ]);
 
         // Handle File Upload
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = time() . '.' . $image->extension(); // from the file's contents, never the uploader's file name
             $image->move(public_path('images/events'), $imageName);
         } else {
             $imageName = null;
@@ -526,7 +502,7 @@ class AdminController extends Controller
             'event_description' => $request->input('event_description'),
         ]);
 
-        return redirect()->route('AdminDashboard')->with('message', 'Event Created Successfully');
+        return redirect()->back()->with('message', 'Event Created Successfully');
     }
     public  function Events()
     {

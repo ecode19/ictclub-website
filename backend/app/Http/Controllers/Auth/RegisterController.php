@@ -11,6 +11,11 @@ use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use App\Models\department;
 
 class RegisterController extends Controller
 {
@@ -41,7 +46,22 @@ class RegisterController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('guest');
+        // The React form can also be used while logged in (it then logs in as the new member)
+        $this->middleware('guest')->except('registerFromReact');
+    }
+
+    // The courses a member can choose. The same list is in frontend/src/data/registerContent.js
+    public const COURSES = ['BScCS', 'BAGEN', 'Biology ICT', 'Chemistry ICT', 'Statistics ICT'];
+
+    // GET /register: send people to the React register page when the React site is set up (FRONTEND_URL).
+    // Without FRONTEND_URL the old Blade form is shown. See docs/changes/012-react-register-page.md
+    public function showRegistrationForm()
+    {
+        if (config('app.frontend_url')) {
+            return redirect(rtrim(config('app.frontend_url'), '/') . '/register');
+        }
+
+        return view('auth.register');
     }
 
     /**
@@ -56,8 +76,9 @@ class RegisterController extends Controller
             'registration_number' => ['required', 'unique:users', new ValidRegistrationNumber],
             'fullname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'course' => ['required'],
-            'category' => ['required'],
+            'course' => ['required', Rule::in(self::COURSES)],
+            // any department except "root", which is only used for the super admin
+            'category' => ['required', Rule::exists('departments', 'dept_name')->whereNot('dept_name', 'root')],
             'password' => ['required','confirmed', Password::min(8)->mixedCase()->numbers()->symbols(), new NoCommonPasswords],
         ], [
             'registration_number.required' => 'registration number field is required',
@@ -78,7 +99,7 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        return User::create([
+        $user = new User([
             'registration_number' => $data['registration_number'],
             'fullname' => $data['fullname'],
             'email' => $data['email'],
@@ -86,5 +107,35 @@ class RegisterController extends Controller
             'category' => $data['category'],
             'password' => Hash::make($data['password']),
         ]);
+        // The department they chose (category is its name)
+        $user->department_id = department::where('dept_name', $data['category'])->value('id') ?? 0;
+        $user->save();
+
+        // Every new account starts as a Club Member (docs/changes/013-roles-and-permissions.md)
+        $user->giveClubRole('member');
+
+        return $user;
+    }
+
+    // POST /auth/register: the React register page. Answers with JSON instead of redirecting.
+    // Wrong fields come back as error code 422 with a message per field (Laravel does this by itself).
+    public function registerFromReact(Request $request)
+    {
+        $data = $this->validator($request->all())->validate();
+        $user = $this->create($data);
+
+        // Sends the "verify your email" email. If email isn't set up, the account is still created:
+        // the member can ask for a new email on the verify page.
+        try {
+            event(new Registered($user));
+        } catch (\Throwable $error) {
+            report($error);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        // A path on the React site (docs/changes/018-no-links-to-blade.md)
+        return response()->json(['redirect' => $user->reactDashboardPath()]);
     }
 }

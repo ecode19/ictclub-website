@@ -24,3 +24,8 @@ npm run dev            # in another terminal
 ## Frontend
 
 See [frontend/README.md](frontend/README.md).
+
+## Why things are the way they are
+
+Every meaningful change to the project is explained in plain words in [docs/changes/](docs/changes/README.md):
+what changed, why, how it works and which files are involved. **Add a new file there with every change.**

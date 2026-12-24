@@ -7,7 +7,7 @@
 
             @include('admin.message')
             <div class="mb-4 text-end">
-                <a class="btn btn-primary btn-sm" href="{{ route('AdminDashboard') }}"> <i class="fa fa-arrow-left"></i></a>
+                <a class="btn btn-primary btn-sm" href="{{ \App\Support\ReactSite::url('/admin') }}"> <i class="fa fa-arrow-left"></i></a>
             </div>
             <h1 class="colorIcon">Register member</h1>
             <div class="row">

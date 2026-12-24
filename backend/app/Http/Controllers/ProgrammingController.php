@@ -183,20 +183,21 @@ class ProgrammingController extends Controller
         $request->validate([
             'event_name' => ['required'],
             'event_date' => ['required'],
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:9048',
+            // 1MB limit keeps pages fast (docs/changes/010-smaller-event-pictures.md)
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:1024',
             'event_description' => ['required'],
         ], [
             'event_name' => 'Please type event name',
             'event_date' => 'Please select event date',
             'image.required' => 'Please select event an image for the event',
-            'image.max' => 'Image should not be more than 9MB',
+            'image.max' => 'The image should not be bigger than 1MB. Smaller pictures make the website faster.',
             'image.mime' => 'Selected image should be of type png or jpg'
         ]);
 
         // Handle File Upload
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = time() . '.' . $image->extension(); // from the file's contents, never the uploader's file name
             $image->move(public_path('images/events'), $imageName);
         } else {
             $imageName = null;
